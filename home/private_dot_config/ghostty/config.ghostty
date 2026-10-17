@@ -1,0 +1,10 @@
+# Ghostty terminal config. Only overrides of Ghostty's defaults live here;
+# run `ghostty +show-config --default --docs` for every option.
+
+# --- Appearance ---
+background-opacity = 0.9
+
+# --- Windows ---
+# Always start fresh: don't restore the previous session's windows and tabs
+# after a quit or crash. (macOS only; ignored on Linux.)
+window-save-state = never

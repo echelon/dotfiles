@@ -29,6 +29,7 @@ home/
     shell/aliases/30-typos.sh      typo corrections ONLY
     starship.toml                  prompt
     tmux/tmux.conf                 tmux (plugins via tpm)
+    ghostty/config.ghostty         Ghostty terminal (no session restore)
     nvim/                          Neovim, based on kickstart.nvim
     packages/Brewfile              macOS packages
     packages/apt.txt               Linux packages

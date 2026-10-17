@@ -15,6 +15,7 @@ home/                       chezmoi source state (via .chezmoiroot)
     shell/                  env + aliases shared by both shells
       aliases/            10-tools, 20-shortcuts, 30-typos (typo fixes only)
     tmux/tmux.conf          tmux
+    ghostty/config.ghostty  ghostty terminal
     nvim/                   neovim (kickstart.nvim-based, lazy.nvim)
     packages/               Brewfile (macOS) + apt.txt (Linux)
   run_onchange_install-packages.sh.tmpl
