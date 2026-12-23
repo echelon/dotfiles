@@ -67,8 +67,10 @@ To add a new dotfile, create it under `home/` with the right prefixes (or run
   - `30-typos.sh`: misspelling → intended command only.
   - For a new concern, add a new numbered file rather than growing an existing
     one.
-  - zsh deliberately hides aliases from command completion (`tag-order
-    '! aliases'`) so typo aliases don't show up as completions.
+  - zsh hides the aliases defined in `30-typos.sh` (and only those) from
+    command completion via `ignored-patterns`, parsed from that file at
+    startup, so typos don't compete with the real command. Keep typo aliases
+    as one `alias name=...` per line so the parser picks them up.
 - **Optional tools.** Tool hooks (zoxide, fzf, starship, delta) are guarded
   with `command -v` / `lookPath` so configs degrade gracefully when a tool is
   missing. Follow the same pattern.
