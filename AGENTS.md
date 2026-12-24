@@ -23,6 +23,7 @@ home/
   dot_gitconfig.tmpl               ~/.gitconfig (templated)
   private_dot_config/              ~/.config (mode 0700)
     shell/env.sh                   env/PATH shared by zsh and bash
+    shell/ghostty.sh               random theme for each new Ghostty terminal
     shell/aliases.sh               loader; sources shell/aliases/*.sh in order
     shell/aliases/10-tools.sh      modern tool replacements (eza, bat, ...)
     shell/aliases/20-shortcuts.sh  keystroke-saving shortcuts
@@ -30,9 +31,12 @@ home/
     starship.toml                  prompt
     tmux/tmux.conf                 tmux (plugins via tpm)
     ghostty/config.ghostty         Ghostty terminal (no session restore)
+    ghostty/themes.txt             color themes, one per line
     nvim/                          Neovim, based on kickstart.nvim
     packages/Brewfile              macOS packages
     packages/apt.txt               Linux packages
+  dot_local/bin/executable_ghostty-theme
+                                   ~/.local/bin/ghostty-theme (see below)
   run_onchange_before_install-packages.sh.tmpl
                                    package installer (see below)
 docs/                              manual setup notes chezmoi can't automate
@@ -81,6 +85,13 @@ To add a new dotfile, create it under `home/` with the right prefixes (or run
   install`s only packages that have an apt candidate (skipping unknown ones
   instead of failing). It also bootstraps tpm into
   `~/.config/tmux/plugins/tpm`.
+- **Ghostty themes.** `ghostty-theme` recolors a single terminal by writing OSC
+  sequences to its tty, and records the choice in
+  `~/.local/state/ghostty-theme/<tty>`. `shell/ghostty.sh` picks a theme for
+  each new terminal; the rc files bind the escape sequence that
+  `config.ghostty` sends for Cmd+Shift+C. All changes go through `apply()`, and
+  `ghostty-theme --tty TTY get FIELD` reads the current colors (meant for tmux,
+  which doesn't use it yet). It must stay compatible with bash 3.2.
 - **Git config.** `dot_gitconfig.tmpl` picks `zdiff3` vs `diff3` based on the
   installed git version (Ubuntu 22.04 ships git < 2.35), and only configures
   delta as the pager if delta is on PATH.

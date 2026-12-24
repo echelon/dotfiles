@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# Per-terminal Ghostty colors. Themes live in ~/.config/ghostty/themes.txt.
+#
+#   ghostty-theme random        random theme, avoiding ones in use elsewhere
+#   ghostty-theme next          step to the next theme in the file
+#   ghostty-theme set NAME      use a specific theme
+#   ghostty-theme list          show swatches of every theme
+#   ghostty-theme get [FIELD]   print this terminal's theme, or one of its
+#                               fields: name, bg, fg, accent, dim
+#
+# Put `--tty /dev/ttysNNN` first to target another terminal. Inside tmux the
+# target is the Ghostty terminal tmux is attached to, not the tmux pane.
+#
+# How it works: colors are set with OSC escape sequences written to the
+# terminal's tty, so only that one terminal changes. (Ghostty can't be asked
+# "what theme is this?", so the choice is also recorded in a state file per
+# tty.) To follow a terminal's color, tmux can run
+# `ghostty-theme --tty '#{client_tty}' get bg`; to be told about changes, add
+# a call at the end of apply(), which every change goes through.
+#
+# Must run on macOS's bash 3.2: no associative arrays, no mapfile.
+set -eu
+
+themes_file="${GHOSTTY_THEMES_FILE:-$HOME/.config/ghostty/themes.txt}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/ghostty-theme"
+
+die() { echo "ghostty-theme: $*" >&2; exit 1; }
+
+# --- Theme file -----------------------------------------------------------------
+
+# All themes, minus comments and blank lines.
+themes() { awk 'NF && $1 !~ /^#/' "$themes_file"; }
+
+theme_line() { themes | awk -v n="$1" '$1 == n { print; exit }'; }
+
+# --- Terminals ------------------------------------------------------------------
+
+# The outer terminal's tty, e.g. /dev/ttys003.
+find_tty() {
+  local t term
+  if [ -n "${TMUX:-}" ]; then
+    t=$(tmux display-message -p '#{client_tty}')
+    term=$(tmux display-message -p '#{client_termname}')
+    case $term in *ghostty*) ;; *) die "tmux is not attached to Ghostty" ;; esac
+  else
+    # stdin may be redirected (e.g. from a key binding), so ask ps instead.
+    t=/dev/$(ps -o tty= -p $$ | tr -d ' ')
+  fi
+  echo "$t"
+}
+
+# /dev/ttys003 -> ttys003, /dev/pts/3 -> pts_3
+state_file() { local k=${1#/dev/}; echo "$state_dir/${k//\//_}"; }
+
+# First process on a tty. It lives as long as the terminal does, so it tells
+# an open terminal apart from a new one that was handed the same tty name.
+owner_pid() {
+  ps -axo pid=,tty= | awk -v t="${1#/dev/}" '$2 == t { print $1 }' | sort -n | head -1
+}
+
+# Theme names of other open terminals. Drops the state of closed ones.
+themes_in_use() {
+  local f pid file_tty name procs
+  procs=$(ps -axo pid=,tty= | awk '{ print $1, $2 }')
+  for f in "$state_dir"/*; do
+    [ -f "$f" ] || continue
+    read -r pid file_tty name _ < "$f" || continue
+    if ! grep -qxF "$pid ${file_tty#/dev/}" <<< "$procs"; then
+      rm -f "$f"
+    elif [ "$file_tty" != "$tty" ]; then
+      echo "$name"
+    fi
+  done
+}
+
+# --- Actions --------------------------------------------------------------------
+
+# State file: one line, "pid tty name bg fg accent dim".
+apply() {
+  local name bg fg accent dim extra o out file
+  read -r name bg fg accent dim extra <<< "$(theme_line "$1")"
+  [ -n "$name" ] || die "no theme named '$1' in $themes_file"
+  [ -n "$dim" ] || die "theme '$name' needs bg, fg, accent and dim colors"
+
+  # 104 first: reset the ANSI palette so the last theme's extras don't linger.
+  # 11 = background, 10 = text, 12 = cursor, 4;N = ANSI color N.
+  out="\033]104\033\\\\\033]11;$bg\033\\\\\033]10;$fg\033\\\\"
+  out="$out\033]12;$accent\033\\\\\033]4;8;$dim\033\\\\"
+  for o in $extra; do out="$out\033]4;${o%%=*};${o#*=}\033\\\\"; done
+  printf '%b' "$out" > "$tty"
+
+  # Write then rename, so readers never see a half-written file.
+  mkdir -p "$state_dir"
+  file=$(state_file "$tty")
+  echo "$(owner_pid "$tty") $tty $name $bg $fg $accent $dim" > "$file.$$.tmp"
+  mv -f "$file.$$.tmp" "$file"
+}
+
+# Pick from the least-used themes: unused ones while there are any, then
+# themes used once, and so on.
+pick_random() {
+  { themes_in_use | sed 's/^/used /'; themes | awk '{ print "theme", $1 }'; } |
+    awk -v seed="$RANDOM$RANDOM" '
+      $1 == "used"  { used[$2]++; next }
+      $1 == "theme" { n = used[$2] + 0
+                      if (!seen++ || n < min) { min = n; count = 0 }
+                      if (n == min) pick[count++] = $2 }
+      END           { srand(seed); if (count) print pick[int(rand() * count)] }'
+}
+
+pick_next() {
+  themes | awk -v cur="$(get name 2>/dev/null || true)" '
+    NR == 1     { first = $1 }
+    found       { print $1; done = 1; exit }
+    $1 == cur   { found = 1 }
+    END         { if (!done) print first }'
+}
+
+get() {
+  local file pid file_tty name bg fg accent dim
+  file=$(state_file "$tty")
+  [ -f "$file" ] || die "no theme set for $tty"
+  read -r pid file_tty name bg fg accent dim < "$file"
+  case ${1:-} in
+    '')     echo "$name $bg $fg $accent $dim" ;;
+    name)   echo "$name" ;;
+    bg)     echo "$bg" ;;
+    fg)     echo "$fg" ;;
+    accent) echo "$accent" ;;
+    dim)    echo "$dim" ;;
+    *)      die "unknown field '$1'" ;;
+  esac
+}
+
+# "#0d1a40" -> "13;26;64", for 24-bit color escapes.
+rgb() { local h=${1#\#}; echo "$((16#${h:0:2}));$((16#${h:2:2}));$((16#${h:4:2}))"; }
+
+list() {
+  local name bg fg accent dim extra
+  themes | while read -r name bg fg accent dim extra; do
+    printf '\033[48;2;%sm\033[38;2;%sm  %-10s The quick brown fox ' \
+      "$(rgb "$bg")" "$(rgb "$fg")" "$name"
+    printf '\033[38;2;%sm accent \033[38;2;%sm dim comment  \033[0m\n' \
+      "$(rgb "$accent")" "$(rgb "$dim")"
+  done
+}
+
+# --- Main -----------------------------------------------------------------------
+
+tty=
+if [ "${1:-}" = --tty ]; then
+  tty=${2:?--tty needs a device}
+  shift 2
+fi
+
+case ${1:-} in
+  random|next|set|list)
+    [ -r "$themes_file" ] || die "can't read $themes_file" ;;
+esac
+
+case ${1:-} in
+  random|next|set|get)
+    [ -n "$tty" ] || tty=$(find_tty)
+    [ -c "$tty" ] || die "not a terminal: $tty" ;;
+esac
+
+case ${1:-} in
+  random) apply "$(pick_random)" ;;
+  next)   apply "$(pick_next)" ;;
+  set)    apply "${2:?set needs a theme name}" ;;
+  get)    get "${2:-}" ;;
+  list)   list ;;
+  *)      sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac

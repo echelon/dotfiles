@@ -3,8 +3,17 @@
 
 # --- Appearance ---
 background-opacity = 0.9
+# Colors are not set here: each new terminal picks a theme from themes.txt
+# (see ~/.local/bin/ghostty-theme).
 
 # --- Windows ---
 # Always start fresh: don't restore the previous session's windows and tabs
 # after a quit or crash. (macOS only; ignored on Linux.)
 window-save-state = never
+
+# --- Keybindings ---
+# Next color theme. Ghostty can't run commands from a keybinding, so this sends
+# the code for Ctrl+Alt+Shift+F12, which .zshrc and .bashrc bind to
+# `ghostty-theme next`. It therefore works at a shell prompt, not while another
+# program has the keyboard. (A real key's code, so tmux passes it through.)
+keybind = super+shift+c=csi:24;8~

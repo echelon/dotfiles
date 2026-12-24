@@ -5,6 +5,7 @@ case $- in *i*) ;; *) return ;; esac
 
 source "$HOME/.config/shell/env.sh"
 source "$HOME/.config/shell/aliases.sh"
+source "$HOME/.config/shell/ghostty.sh"
 
 # --- History -------------------------------------------------------------------
 HISTSIZE=50000
@@ -18,6 +19,18 @@ shopt -s globstar 2>/dev/null  # ** recursive glob
 
 # --- Vi mode ---------------------------------------------------------------------
 set -o vi
+
+# --- Ghostty theme key -----------------------------------------------------------
+# Cmd+Shift+C in Ghostty sends ESC [ 24;8 ~ (see config.ghostty). It goes
+# through Ctrl+X Ctrl+T because macOS's bash 3.2 can't `bind -x` a long sequence.
+# Only bound where Ghostty can be the terminal; consoles and SSH are untouched.
+if [ "${TERM_PROGRAM:-}" = ghostty ] || [ -n "${TMUX:-}" ]; then
+  for _m in vi-insert vi-command; do
+    bind -m "$_m" -x '"\C-x\C-t": ghostty-theme next 2>/dev/null'
+    bind -m "$_m" '"\e[24;8~": "\C-x\C-t"'
+  done
+  unset _m
+fi
 
 # --- Modern tool hooks (each activates only if installed) -----------------------
 command -v zoxide   >/dev/null && eval "$(zoxide init bash)"

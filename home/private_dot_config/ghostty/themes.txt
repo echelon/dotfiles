@@ -1,0 +1,49 @@
+# Ghostty color themes, one per line, read by ~/.local/bin/ghostty-theme.
+#
+# Each new terminal gets a random theme no other open terminal is using.
+# Cmd+Shift+C steps through them in this order.
+#
+#   Discard one:  put a # in front of it (or delete the line)
+#   Add one:      copy a line, give it a unique one-word name
+#   See them:     ghostty-theme list
+#   Try one:      ghostty-theme set crimson
+#
+# Columns:
+#   bg      background (drawn at background-opacity from config.ghostty)
+#   fg      normal text
+#   accent  cursor; also meant for tmux's status bar later
+#   dim     "bright black" (ANSI 8): comments, autosuggestions, faint text
+#   extra   optional ANSI color overrides, e.g. 1=#ff8080 for a readable red
+#           on a red background (0-15; anything unset keeps Ghostty's default)
+
+# name      bg       fg       accent   dim      extra
+
+# --- Neutrals ---
+slate       #282c34  #ffffff  #81a2be  #8a909c
+black       #0a0a0c  #e8e8e8  #b0b0b8  #77777f
+charcoal    #2e2b29  #f2ece6  #d8b48a  #968e87
+steel       #24384a  #eaf2f8  #8fc7ee  #8a9fb0  1=#e88a8a 9=#f07a7e
+
+# --- Blues ---
+navy        #0d1a40  #e6ecff  #7da6ff  #7c89b5
+cobalt      #10326b  #eef4ff  #8cc0ff  #8da5cf  1=#f08a8a 9=#ff7a80
+
+# --- Greens ---
+teal        #083a40  #e2f7f6  #5fd7d0  #7ba5a8  1=#e88a84 9=#f47c78
+emerald     #06402c  #e4f8ec  #5fe0a0  #7aab95  1=#e88a84 9=#f47c78
+forest      #14301a  #e8f5e4  #8fd97a  #7f9c82
+olive       #363a10  #f7f6da  #d3dc5a  #a0a472  1=#ee8a80 9=#f97c74
+
+# --- Yellows and oranges ---
+mustard     #524000  #fff6d0  #ffd23e  #b8a468  1=#ff9c8c 9=#ff8a7a 4=#9dbfe0 5=#d0b2d8 12=#9cc4f2
+umber       #40270f  #fff0dc  #ffb45e  #ac9073
+rust        #561f0a  #ffece0  #ff9a62  #c09078  1=#ff8f80 9=#ff7a6b
+
+# --- Reds and pinks ---
+crimson     #4d0d17  #ffe8e8  #ff8a8a  #bf858a  1=#ff8f8f 9=#ff7777
+wine        #351020  #fbe6ee  #f08db0  #a37c8b  1=#f08080 9=#ff6b70
+magenta     #580f4a  #ffe9fa  #ff8fe6  #c188b7  1=#ff8f8f 9=#ff7a85
+
+# --- Purples ---
+plum        #361650  #f6eaff  #cf9bff  #a084b8  1=#f08080 9=#ff6b70
+indigo      #231c5c  #ecebff  #a5a0ff  #8f8bc0

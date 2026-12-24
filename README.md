@@ -15,9 +15,10 @@ home/                       chezmoi source state (via .chezmoiroot)
     shell/                  env + aliases shared by both shells
       aliases/            10-tools, 20-shortcuts, 30-typos (typo fixes only)
     tmux/tmux.conf          tmux
-    ghostty/config.ghostty  ghostty terminal
+    ghostty/                ghostty terminal: config + color themes
     nvim/                   neovim (kickstart.nvim-based, lazy.nvim)
     packages/               Brewfile (macOS) + apt.txt (Linux)
+  dot_local/bin/            scripts (ghostty-theme)
   run_onchange_install-packages.sh.tmpl
                             installs packages when the lists change
 docs/                       non-dotfile setup notes (macOS settings, apps, ...)
@@ -46,6 +47,15 @@ dir is `~/dev/echelon/dotfiles` (set in `~/.config/chezmoi/chezmoi.toml`).
 
 Package changes: edit `home/private_dot_config/packages/Brewfile` or `apt.txt`, then
 `chezmoi apply` re-runs the installer (the script hashes the lists).
+
+## Ghostty themes
+
+Each new Ghostty terminal gets a random color theme that no other open one is
+using. Cmd+Shift+C at a shell prompt steps to the next theme.
+
+Themes are lines in `home/private_dot_config/ghostty/themes.txt`: comment one
+out to discard it, add a line to add one. `ghostty-theme list` shows them all;
+`ghostty-theme set NAME` switches this terminal.
 
 ## Neovim
 

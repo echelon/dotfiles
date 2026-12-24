@@ -2,6 +2,7 @@
 
 source "$HOME/.config/shell/env.sh"
 source "$HOME/.config/shell/aliases.sh"
+source "$HOME/.config/shell/ghostty.sh"
 
 # --- History -----------------------------------------------------------------
 HISTFILE="$HOME/.zsh_history"
@@ -15,6 +16,13 @@ setopt HIST_IGNORE_SPACE      # ' cmd' stays out of history
 bindkey -v
 export KEYTIMEOUT=1                               # snappy Esc
 bindkey '^R' history-incremental-search-backward  # keep ^R in vi mode
+
+# --- Ghostty theme key ---------------------------------------------------------
+# Cmd+Shift+C in Ghostty sends ESC [ 24;8 ~ (see config.ghostty).
+_ghostty_theme_next() { ghostty-theme next 2>/dev/null; }
+zle -N _ghostty_theme_next
+bindkey -M viins '^[[24;8~' _ghostty_theme_next
+bindkey -M vicmd '^[[24;8~' _ghostty_theme_next
 
 # --- Completion ---------------------------------------------------------------
 autoload -Uz compinit && compinit
