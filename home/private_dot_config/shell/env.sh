@@ -4,6 +4,7 @@ export EDITOR=nvim
 export VISUAL=nvim
 
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="$PATH:$HOME/bin"   # hand-installed binaries; searched last
 
 # Homebrew (Apple Silicon path; harmless elsewhere)
 if [ -x /opt/homebrew/bin/brew ]; then
