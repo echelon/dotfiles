@@ -40,5 +40,5 @@ alias h='history'
 alias c='clear'
 alias sighup='kill -HUP'
 alias path='echo "$PATH" | tr ":" "\n"'
-# agent-notify-server: silence any playing notification sound.
-alias stop-sound='curl -fsS -m 1 http://127.0.0.1:43110/stop -o /dev/null'
+# Desktop Notify: quiet every alert; tasks stay listed (POST /sound/stop).
+alias stop-sound='curl -fsS -m 1 -X POST http://127.0.0.1:43110/sound/stop -o /dev/null'
