@@ -11,8 +11,9 @@
 # Columns:
 #   bg      background (drawn at background-opacity from config.ghostty)
 #   fg      normal text
-#   accent  cursor; also meant for tmux's status bar later
-#   dim     "bright black" (ANSI 8): comments, autosuggestions, faint text
+#   accent  cursor, and highlights in tmux's status line
+#   dim     "bright black" (ANSI 8): comments, autosuggestions, faint text,
+#           and the grey parts of tmux's status line
 #   extra   optional ANSI color overrides, e.g. 1=#ff8080 for a readable red
 #           on a red background (0-15; anything unset keeps Ghostty's default)
 

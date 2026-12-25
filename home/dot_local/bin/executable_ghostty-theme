@@ -14,9 +14,11 @@
 # How it works: colors are set with OSC escape sequences written to the
 # terminal's tty, so only that one terminal changes. (Ghostty can't be asked
 # "what theme is this?", so the choice is also recorded in a state file per
-# tty.) To follow a terminal's color, tmux can run
-# `ghostty-theme --tty '#{client_tty}' get bg`; to be told about changes, add
-# a call at the end of apply(), which every change goes through.
+# tty.)
+#
+# tmux's status line follows along without tmux doing anything: it is drawn in
+# numbered palette colors, and apply() redefines those numbers per terminal. So
+# two Ghostty windows showing the same session each get their own colors.
 #
 # Must run on macOS's bash 3.2: no associative arrays, no mapfile.
 set -eu
@@ -75,9 +77,32 @@ themes_in_use() {
 
 # --- Actions --------------------------------------------------------------------
 
+# Sets $mixed to color $1 blended with $3 percent of color $2.
+mix() {
+  local a=${1#\#} b=${2#\#} p=$3 i
+  mixed='#'
+  for i in 0 2 4; do
+    printf -v mixed '%s%02x' "$mixed" \
+      $(( (16#${a:i:2} * (100 - p) + 16#${b:i:2} * p) / 100 ))
+  done
+}
+
+# Sets $slots to "N=#color ..." for the palette numbers used by tmux's
+# themepack (powerline/double/yellow). Anything else that uses these numbers is
+# tinted too, so each keeps its usual role: darkest to lightest.
+tmux_slots() {
+  local bg=$1 fg=$2 accent=$3 dim=$4
+  slots="227=$accent 240=$dim"                       # highlights; text, blocks
+  mix "$bg" '#000000' 40; slots="$slots 233=$mixed"  # the bar itself
+  mix "$bg" "$fg" 8;      slots="$slots 235=$mixed"  # secondary blocks
+  mix "$bg" "$fg" 25;     slots="$slots 238=$mixed"  # inactive pane borders
+  mix "$dim" "$fg" 20;    slots="$slots 243=$mixed"  # brighter text
+  mix "$dim" "$fg" 40;    slots="$slots 245=$mixed"  # windows with activity
+}
+
 # State file: one line, "pid tty name bg fg accent dim".
 apply() {
-  local name bg fg accent dim extra o out file
+  local name bg fg accent dim extra o out file mixed slots
   read -r name bg fg accent dim extra <<< "$(theme_line "$1")"
   [ -n "$name" ] || die "no theme named '$1' in $themes_file"
   [ -n "$dim" ] || die "theme '$name' needs bg, fg, accent and dim colors"
@@ -86,7 +111,8 @@ apply() {
   # 11 = background, 10 = text, 12 = cursor, 4;N = ANSI color N.
   out="\033]104\033\\\\\033]11;$bg\033\\\\\033]10;$fg\033\\\\"
   out="$out\033]12;$accent\033\\\\\033]4;8;$dim\033\\\\"
-  for o in $extra; do out="$out\033]4;${o%%=*};${o#*=}\033\\\\"; done
+  tmux_slots "$bg" "$fg" "$accent" "$dim"
+  for o in $slots $extra; do out="$out\033]4;${o%%=*};${o#*=}\033\\\\"; done
   printf '%b' "$out" > "$tty"
 
   # Write then rename, so readers never see a half-written file.

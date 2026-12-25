@@ -52,6 +52,7 @@ Package changes: edit `home/private_dot_config/packages/Brewfile` or `apt.txt`, 
 
 Each new Ghostty terminal gets a random color theme that no other open one is
 using. Cmd+Shift+C at a shell prompt steps to the next theme.
+tmux's status line matches the window it's shown in.
 
 Themes are lines in `home/private_dot_config/ghostty/themes.txt`: comment one
 out to discard it, add a line to add one. `ghostty-theme list` shows them all;

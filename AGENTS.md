@@ -89,9 +89,10 @@ To add a new dotfile, create it under `home/` with the right prefixes (or run
   sequences to its tty, and records the choice in
   `~/.local/state/ghostty-theme/<tty>`. `shell/ghostty.sh` picks a theme for
   each new terminal; the rc files bind the escape sequence that
-  `config.ghostty` sends for Cmd+Shift+C. All changes go through `apply()`, and
-  `ghostty-theme --tty TTY get FIELD` reads the current colors (meant for tmux,
-  which doesn't use it yet). It must stay compatible with bash 3.2.
+  `config.ghostty` sends for Cmd+Shift+C. It must stay compatible with bash
+  3.2. tmux's status line matches because the themepack draws in palette
+  numbers that the script redefines per terminal (`tmux_slots()`); keep tmux
+  colors as `colourN`, not hex, or they stop following the window.
 - **Git config.** `dot_gitconfig.tmpl` picks `zdiff3` vs `diff3` based on the
   installed git version (Ubuntu 22.04 ships git < 2.35), and only configures
   delta as the pager if delta is on PATH.
