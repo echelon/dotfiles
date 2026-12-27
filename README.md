@@ -48,6 +48,16 @@ dir is `~/dev/echelon/dotfiles` (set in `~/.config/chezmoi/chezmoi.toml`).
 Package changes: edit `home/private_dot_config/packages/Brewfile` or `apt.txt`, then
 `chezmoi apply` re-runs the installer (the script hashes the lists).
 
+## tmux window names
+
+The window name follows the active pane's directory. Running `nvim` in
+`~/dev/echelon/dotfiles` changes `dotfiles` to `dotfiles · nvim` until you
+quit. Shells and commands with names longer than eight characters are omitted.
+
+Press Ctrl+B then `,` to give a window a fixed name. To restore automatic
+naming, open the same prompt, press Ctrl+U to clear it, then press Enter.
+A name containing only spaces also resets it, as does `tmux rename-window ''`.
+
 ## Ghostty themes
 
 Each new Ghostty terminal gets a random color theme that no other open one is
