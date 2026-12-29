@@ -6,6 +6,8 @@ alias v='vi'
 
 # --- Navigation ---------------------------------------------------------------
 alias cdd='cd ~/dev'
+alias cde='cd ~/dev/echelon'
+alias cds='cd ~/dev/storyteller'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
